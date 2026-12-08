@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Loading } from './components/Feedback'
-import { useAuth } from './context/AuthContext'
+import { useAuth } from './context/auth'
 import { AppLayout } from './layouts/AppLayout'
 import { CandidatesPage } from './pages/CandidatesPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -9,6 +9,7 @@ import { MyReportsPage } from './pages/MyReportsPage'
 import { ReportFormPage } from './pages/ReportFormPage'
 import { SearchPage } from './pages/SearchPage'
 import EvidenceWorkspace from './features/evidence/EvidenceWorkspace'
+import { Member2DemoPage } from './features/member2/Member2DemoPage'
 import { StudentClaimPortal } from './features/claims/StudentClaimPortal'
 import { StaffReviewDashboard } from './features/claims/StaffReviewDashboard'
 import { AdminLayout } from './features/admin/AdminLayout'
@@ -44,11 +45,14 @@ export function App() {
           <Route path="custody/:foundReportId" element={<CustodyDeskPage />} />
           <Route path="history" element={<CaseHistoryPage />} />
           <Route path="history/:claimId" element={<CaseHistoryPage />} />
+          <Route path="evidence" element={<EvidenceWorkspace />} />
         </Route>
         <Route path="/staff/reviews" element={<Navigate to="/admin" replace />} />
       </Route>
-      <Route element={user?.role === 'ADMIN' ? <AdminLayout /> : <AppLayout />}>
-        <Route path="/evidence" element={<EvidenceWorkspace key={user?.id} />} />
+      {/* Member 2's evidence: students stay in the student layout; staff are sent to the staff console. */}
+      <Route path="/evidence" element={<EvidenceEntry />}>
+        <Route index element={<EvidenceWorkspace />} />
+        <Route path="demo" element={<Member2DemoPage />} />
       </Route>
     </Route>
     <Route path="*" element={<Navigate to={home} replace />} />
@@ -64,6 +68,12 @@ function RequireAuth() {
 function RequireStudent() {
   const { user } = useAuth()
   return user?.role === 'ADMIN' ? <Navigate to="/admin" replace /> : <Outlet />
+}
+
+/** /evidence: students get the student layout around the page; staff are sent to /admin/evidence. */
+function EvidenceEntry() {
+  const { user } = useAuth()
+  return user?.role === 'ADMIN' ? <Navigate to="/admin/evidence" replace /> : <AppLayout />
 }
 
 function RequireAdmin() {

@@ -52,13 +52,13 @@ const assert = require('node:assert/strict');
     await page.getByRole('link', { name: 'Evidence', exact: true }).click();
     await page.getByRole('heading', { name: 'Your reports and baseline evidence' }).waitFor();
     assert.equal(await page.locator('input[type=password]').count(), 0);
-    await page.getByRole('button', { name: 'Load my reports' }).click();
+    // Reports load automatically on the merged student evidence page (no "Load my reports" button).
     await page.getByRole('button', { name: '#11 · LOST · Earbuds' }).click();
     await page.getByLabel('Private identifying mark', { exact: true }).fill('Synthetic star');
     await page.getByRole('button', { name: 'Save baseline' }).click();
     await page.getByRole('status').filter({ hasText: 'Evidence saved' }).waitFor();
     await page.reload();
-    await page.getByRole('button', { name: 'Load my reports' }).waitFor();
+    await page.getByRole('button', { name: '#11 · LOST · Earbuds' }).waitFor();
     await page.getByRole('button', { name: 'Log out', exact: true }).click();
     await page.waitForURL('**/login');
     assert.equal(await page.getByText('Synthetic star').count(), 0);
@@ -66,8 +66,10 @@ const assert = require('node:assert/strict');
     await page.waitForURL('**/login');
     await login('staff@example.test');
     await page.getByRole('link', { name: 'Evidence review', exact: true }).click();
-    await page.getByRole('heading', { name: 'Claim evidence review', exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Load my reports' }).count(), 0);
+    // Staff evidence now has its own page in the staff console (/admin/evidence).
+    await page.waitForURL('**/admin/evidence');
+    await page.getByRole('heading', { name: 'Compare private evidence', exact: true }).waitFor();
+    assert.equal(await page.getByRole('heading', { name: 'Your reports and baseline evidence' }).count(), 0);
     assert.equal(await page.getByRole('link', { name: 'Report Lost', exact: true }).count(), 0);
     await page.getByLabel('Claim number').fill('7');
     await page.getByRole('button', { name: 'Load claim evidence' }).click();

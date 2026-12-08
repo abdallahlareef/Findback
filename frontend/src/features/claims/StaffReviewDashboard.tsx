@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth'
 import { NOTE_MAX_LENGTH, RISK_REASON_MAX_LENGTH, claimsApi, errorMessage, requiredMatches } from './member3Api'
 import type { ClaimStatus, DecisionAction, RiskTier, StaffClaimCaseView } from './member3Api'
 import { RISK_LEVELS, riskRank } from './riskLevels'
@@ -450,7 +450,7 @@ export function StaffReviewDashboard() {
                 <p className="mt-3! text-xs font-medium text-fb-warn">Internal flag: {activeCase.flagReason}</p>
               )}
               <p className="mt-3! text-xs text-fb-muted">
-                Compare the private evidence in the <Link className="font-semibold text-fb-green underline" to="/evidence">Evidence Workspace</Link>.
+                Compare the private evidence in the <Link className="font-semibold text-fb-green underline" to={`/admin/evidence?claim=${activeCase.claimId}`}>Evidence review</Link>.
               </p>
 
               <form onSubmit={handleEscalation} className="mt-4 space-y-3 border-t border-fb-line pt-4">

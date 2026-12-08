@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiRequestError } from '../api/client'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/auth'
 import { ErrorMessage } from '../components/Feedback'
 
 export function LoginPage() {
