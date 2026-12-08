@@ -34,5 +34,5 @@ public class EvidenceRateLimit implements HandlerInterceptor, WebMvcConfigurer {
         }
         return true;
     }
-    @Override public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(this).addPathPatterns("/api/evidence/**"); }
+    @Override public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(this).addPathPatterns("/api/evidence/**", "/api/member2/**"); }
 }

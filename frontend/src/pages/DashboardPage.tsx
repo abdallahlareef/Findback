@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/auth'
 
 const actions = [
   { to: '/report/lost', number: '01', title: 'Report a lost item', detail: 'Tell the campus community what you are looking for.', label: 'Create lost report' },

@@ -14,8 +14,9 @@ The original checkout and standalone Member 2 prototype folders remain historica
   It keeps the student or staff layout, including the shared Log out action.
 - Evidence no longer maintains a separate account/session, login form, registration form,
   logout call or report-creation form. Create reports through Report Lost / Report Found,
-  then choose Evidence > Load my reports to save the baseline or a finder correction.
-- Staff go directly to claim evidence review; student report controls are hidden for them.
+  then open Evidence (your reports and claims load automatically) to save the baseline or a finder correction.
+- Staff use Evidence review at `/admin/evidence` inside the staff console; student report controls are hidden
+  for them, and staff who open `/evidence` are redirected there.
   Backend role/ownership checks remain the authority. Evidence state is discarded when
   the protected page unmounts on logout or the signed-in account changes.
 - The old integration-demo banner was removed from the user page. Team dependencies
@@ -28,9 +29,10 @@ shared login, anonymous redirect, baseline write with CSRF, reload, logout, acco
 student/staff navigation and DOVE display. This browser test is a frontend regression check,
 not an end-to-end PostgreSQL test. Backend tests use isolated H2 databases.
 
-Full `npm run lint` still reports two pre-existing errors in unchanged team files:
-`context/AuthContext.tsx` (mixed exports for Fast Refresh) and `pages/CandidatesPage.tsx`
-(synchronous state updates in an effect). These remain separate team cleanup items.
+The two lint errors previously reported in `context/AuthContext.tsx` (mixed exports for Fast Refresh)
+and `pages/CandidatesPage.tsx` (synchronous state updates in an effect) are fixed: the shared context and
+`useAuth` hook now live in `context/auth.ts`, and the invalid-ID state is derived during render.
+Full `npm run lint` passes. The browser regression below was updated for the merged evidence pages.
 
 To repeat the browser regression, start Vite on port 5178 and run
 `node tests/member2-session.cjs` from `frontend` with Playwright available. Set
@@ -89,6 +91,39 @@ Ask Member 1 for the project's staff-account provisioning process if no staff ac
 - Ordinary claim responses contain only safe IDs/status. Staff-only comparison data is not returned on claimant endpoints.
 - Pending evidence or critical conflicts prevent approval. Changes after approval place the case On Hold, release its reservation and call Member 4's revocation interface.
 - Per-account evidence request throttling defaults to 60 requests/minute. This throttle is local to one running server; use shared throttling for multiple instances. Persistent pair counters do not reset when the server restarts.
+
+## Standalone Member 2 code carried into the app
+
+Member 2's standalone `member2-backend` and `member2-ui` are not run as separate apps. Their useful parts are in `backend` and `frontend`:
+
+- **DOVE serial comparison** (`member2-backend` `DoveController`) is now `SerialComparison` plus `DoveCompareController`
+  at `POST /api/evidence/staff/dove/compare`. It is ADMIN-only, needs a session and CSRF token, compares only the two
+  values sent and stores nothing. `EvidenceService` uses the same `SerialComparison`, so there is one serial rule.
+  The six standalone `DoveControllerTest` cases are ported (`DoveCompareControllerTest`), with access tests in `DoveCompareAccessTest`.
+- **Evidence form** (`member2-ui` `EvidenceForm`): the hints, accessible descriptions and inline serial-suffix message are in
+  `GuidedEvidenceFields.tsx`, used by every evidence form in the workspace. Staff also get a "Quick serial suffix check" panel (`SerialCheck.tsx`).
+- **Unified pages.** The evidence screens are now part of the app's own layout, session and styling instead of a separate
+  page with its own sign-in. Students use `/evidence` inside the student layout (their reports from Member 1's API and their
+  claims from Member 3's; candidates and claim submission stay on their existing pages and are linked). Staff use
+  `/admin/evidence` inside the staff console (claims come from Member 3's review queue; the queue links to
+  `/admin/evidence?claim=<id>`). Staff who open `/evidence` are redirected. Browser coverage: `e2e/tests/evidence-pages.spec.ts`.
+- **Standalone evidence API and entities, merged** into package `edu.findback.member2`: `EvidenceVersionEntity`,
+  `ClaimantItemLimitEntity`, `ClaimantItemRequestEntity` and their repositories (copied unchanged apart from the package),
+  `EvidenceVersionService`, `EvidenceVersionController` and `DoveController` at their original routes `/api/member2/evidence/**`
+  and `/api/member2/dove/compare`. Tables: `evidence_version`, `claimant_item_limits`, `claimant_item_requests`.
+  **This is a separate demo store.** It does not feed DOVE or claim decisions; the evidence used for those stays in the `m2_*`
+  tables behind `/api/evidence/**`. Changes from the standalone code, all about identity:
+  the claimant id comes from the login session and a `claimantId` in the body is ignored; every report is limited to its owner
+  (others get 404); only staff may record `STAFF_CORRECTION`; evidence fields use the same validation as the main API; errors
+  are JSON; the routes are rate limited like `/api/evidence/**`. Tests: his six `DoveControllerTest` cases (unchanged), a context
+  test and `Member2EvidenceApiTest`.
+- **Standalone UI, merged:** his `EvidenceForm` (same save, request-supplement, submit-correction flow and messages), his
+  claimant/finder preview toggle and his stylesheet (scoped, in the app's colours) are the page `/evidence/demo`
+  (`frontend/src/features/member2`), linked from the evidence page. Browser coverage: `e2e/tests/member2-demo.spec.ts`.
+- **Not merged, because they are the standalone app itself:** `Member2BackendApplication` (a second entry point would break the
+  shared test context), his `application.properties`, `pom.xml`, Maven wrapper, and the UI's `main.tsx`, `index.html`,
+  `vite.config.ts`, `package.json`, TypeScript and ESLint config, and Vite template assets. `BackendApplication` and the
+  main frontend already provide all of these.
 
 ## API contract
 

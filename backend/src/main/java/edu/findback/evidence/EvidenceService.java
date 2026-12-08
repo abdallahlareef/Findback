@@ -227,8 +227,7 @@ public class EvidenceService implements DoveEvaluationPort, ReportLookupPort {
         if(old.isPresent() && old.get().claimantVersionId.equals(owner.id) && Objects.equals(old.get().finderVersionId,finder==null?null:finder.id)) return old.get();
         VerificationAttempt a=new VerificationAttempt();
         a.claimId=c.getClaimId(); a.claimantVersionId=owner.id; a.finderVersionId=finder==null?null:finder.id;
-        a.serialOutcome=owner.serialSuffix==null || finder==null || finder.serialSuffix==null ? "UNKNOWN"
-            : owner.serialSuffix.equals(finder.serialSuffix)?"MATCH":"CONTRADICTION";
+        a.serialOutcome=SerialComparison.compare(owner.serialSuffix,finder==null?null:finder.serialSuffix).name();
         a.markOutcome="UNKNOWN"; a.accessoryOutcome="UNKNOWN";
         a.distinctMatches=a.serialOutcome.equals("MATCH")?1:0;
         a.criticalConflict=a.serialOutcome.equals("CONTRADICTION");

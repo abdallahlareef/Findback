@@ -1,0 +1,17 @@
+/*
+ * Member 2's standalone stylesheets (member2-ui/src/App.css and index.css), merged into the app.
+ * His rules are scoped to .member2-demo and use the app's colour variables, so they cannot restyle other
+ * screens and the page matches the rest of the app (layout, cards, buttons and alerts come from styles.css).
+ */
+.member2-demo { line-height: 1.6; }                                   /* index.css: body line-height */
+.member2-demo .m2-brand { color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: 2px; margin-bottom: .5rem; } /* .brand */
+.member2-demo .m2-roles { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.4rem; }                               /* App.tsx nav */
+.member2-demo .field { margin: 24px 0; }                              /* .field */
+.member2-demo .field label { font-weight: 700; }                      /* label */
+.member2-demo .hint { margin: 6px 0 10px; color: var(--muted); font-size: 14px; } /* .hint */
+.member2-demo .error { color: var(--coral); margin: 6px 0 0; }        /* .error */
+.member2-demo .status { color: var(--green); margin-bottom: 0; }      /* .status */
+.member2-demo textarea { resize: vertical; }                          /* textarea */
+.member2-demo .versions { list-style: none; margin: 0; padding: 0; }
+.member2-demo .versions li { border-bottom: 1px solid var(--line); padding: .55rem 0; font-size: .9rem; }
+.member2-demo .m2-card { margin-top: 1.4rem; }

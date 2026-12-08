@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth'
 
 /**
  * Staff console shell. Uses the same layout classes as the student app (styles.css: topbar, brand,
@@ -26,7 +26,7 @@ export function AdminLayout() {
           <NavLink to="/admin" end>Review queue</NavLink>
           <NavLink to="/admin/custody">Custody desk</NavLink>
           <NavLink to="/admin/history">Case history</NavLink>
-          <NavLink to="/evidence">Evidence review</NavLink>
+          <NavLink to="/admin/evidence">Evidence review</NavLink>
         </nav>
         <div className="account-nav">
           <span className="account-name">{user?.name}</span>
